@@ -5,6 +5,6 @@ window.JANUSIA = {
   APP_NAME: "Janusia VPN",
   SUPABASE_URL: "https://mcdnbciiviwaxccpmwps.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_bsiGP_549IMGyQYko7GF3g_1oJ0CCse",
-  API_URL: "https://YOUR-DUCKDNS-DOMAIN.duckdns.org",
+  API_URL: "https://janusiavpn.duckdns.org",
   APK_URL: "https://github.com/lovevoicecom/Janusia-vpn/releases/latest/download/JanusiaVPN.apk"
 };
