@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Janusia VPN</title>
+<meta name="theme-color" content="#0F1A2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="config.js"></script>
+<style>
+  :root{
+    --ink:#0F1A2E; --ink2:#1B2A47; --mist:#F3F5F8; --stone:#DCE2EA;
+    --amber:#F5A524; --teal:#2A9D8F; --red:#D1495B; --muted:#5B6B86;
+    --head:'Bricolage Grotesque',system-ui,sans-serif; --body:'IBM Plex Sans',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.55 var(--body)}
+  header{background:var(--ink);color:#fff}
+  .bar{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px}
+  .arch{width:28px;height:34px;background:var(--amber);border-radius:14px 14px 3px 3px;position:relative;flex:none}
+  .arch::after{content:"";position:absolute;left:7px;right:7px;bottom:0;top:12px;background:var(--ink);border-radius:7px 7px 0 0}
+  .brand{font:700 20px var(--head);letter-spacing:.2px}
+  .bar .spacer{flex:1}
+  .btn{font:600 15px var(--body);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;background:var(--amber);color:var(--ink);text-decoration:none;display:inline-block}
+  .btn:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+  .btn.dark{background:var(--ink);color:#fff}
+  .btn.danger{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+  main{max-width:960px;margin:0 auto;padding:28px 20px 64px}
+  h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+  h1{font-size:clamp(30px,6vw,46px)}
+  h2{font-size:24px;margin-bottom:12px}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted)}
+  [hidden]{display:none!important}
+
+  /* auth: the gate */
+  .gate-wrap{display:grid;gap:32px;grid-template-columns:1fr;align-items:center;padding-top:8px}
+  @media(min-width:820px){.gate-wrap{grid-template-columns:1.1fr 1fr}}
+  .gate{background:var(--ink);color:#fff;border-radius:200px 200px 22px 22px;padding:64px 28px 32px;max-width:420px;width:100%;margin:0 auto;box-shadow:0 0 0 8px var(--mist),0 0 0 10px var(--amber)}
+  .tabs{display:flex;gap:8px;margin-bottom:18px;justify-content:center}
+  .tab{background:transparent;color:#B9C4D8;border:0;font:600 15px var(--body);padding:8px 14px;border-radius:10px;cursor:pointer}
+  .tab[aria-selected=true]{background:var(--ink2);color:#fff}
+  label{display:block;font-size:14px;margin:12px 0 4px;color:#B9C4D8}
+  input[type=email],input[type=password],input[type=text]{width:100%;font:16px var(--body);padding:13px 14px;border-radius:12px;border:1.5px solid var(--ink2);background:var(--ink2);color:#fff}
+  .gate .btn{width:100%;margin-top:18px}
+  .link{background:none;border:0;color:var(--amber);font:500 14px var(--body);cursor:pointer;padding:10px 0 0;text-decoration:underline}
+  .note{font-size:14px;margin-top:14px;min-height:20px}
+  .note.err{color:#FF8FA0}.note.ok{color:#7FE3D3}
+
+  /* dashboard */
+  .card{background:#fff;border:1px solid var(--stone);border-radius:16px;padding:20px;margin-bottom:18px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .row.between{justify-content:space-between}
+  .dot{width:10px;height:10px;border-radius:50%;background:#B4BDCC;display:inline-block;margin-right:8px}
+  .dot.on{background:var(--teal)}
+  .dev{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 0;border-top:1px solid var(--stone)}
+  .dev:first-of-type{border-top:0}
+  .dev b{font-family:var(--head);font-size:18px}
+  .pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:600}
+  .pill.ok{background:#D8F2EE;color:#17695F}.pill.bad{background:#FBE0E5;color:#962F42}
+  textarea{width:100%;min-height:190px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px;border-radius:12px;border:1.5px solid var(--stone);background:#F7F9FB;color:var(--ink)}
+  .qr{background:#fff;padding:10px;border-radius:12px;border:1px solid var(--stone);display:inline-block;line-height:0}
+  .qr svg{width:220px;height:220px}
+  .steps{margin:0;padding-left:20px}.steps li{margin-bottom:6px}
+  .banner{background:#FFF3D6;border:1px solid #F0CF86;border-radius:12px;padding:12px 14px;margin-bottom:18px}
+  input.plain{width:100%;max-width:280px;font:16px var(--body);padding:12px 14px;border-radius:12px;border:1.5px solid var(--stone);background:#fff;color:var(--ink)}
+  footer{max-width:960px;margin:0 auto;padding:0 20px 40px;font-size:13px;color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="arch" aria-hidden="true"></span>
+    <span class="brand" id="brand">Janusia VPN</span>
+    <span class="spacer"></span>
+    <span id="serverState" class="pill bad" hidden></span>
+    <button id="logoutBtn" class="btn ghost" hidden>Log out</button>
+  </div>
+</header>
+
+<main>
+  <div id="setupBanner" class="banner" hidden>
+    <b>Setup needed.</b> Open <code>docs/config.js</code> in your GitHub repository and fill in your Supabase URL, anon key and server address. Then reload this page.
+  </div>
+
+  <!-- Logged out -->
+  <section id="authView" class="gate-wrap" hidden>
+    <div>
+      <h1>A private gate for your phone's traffic.</h1>
+      <p class="muted" style="margin-top:14px;max-width:46ch">Create an account, add your device, and your internet traffic goes through a WireGuard server that runs on real infrastructure. No fake status: the connection shown here comes from the server's own handshake data.</p>
+      <p class="muted" style="max-width:46ch">Android app available after login.</p>
+    </div>
+    <div class="gate">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" id="tabLogin" aria-selected="true">Log in</button>
+        <button class="tab" role="tab" id="tabSignup" aria-selected="false">Create account</button>
+      </div>
+      <form id="authForm" autocomplete="on">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" minlength="6" required>
+        <button class="btn" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <div style="text-align:center"><button class="link" id="forgotBtn" type="button">Forgot password?</button></div>
+      <div id="authNote" class="note" role="status"></div>
+    </div>
+  </section>
+
+  <!-- Recovery -->
+  <section id="recoverView" hidden>
+    <div class="card" style="max-width:460px">
+      <h2>Set a new password</h2>
+      <input id="newPass" class="plain" type="password" minlength="6" placeholder="New password" autocomplete="new-password">
+      <p style="margin-top:12px"><button id="newPassBtn" class="btn dark">Save password</button></p>
+      <div id="recoverNote" class="note" role="status"></div>
+    </div>
+  </section>
+
+  <!-- Logged in -->
+  <section id="dashView" hidden>
+    <div class="row between" style="margin-bottom:18px">
+      <div><h2 style="margin:0">Your devices</h2><div class="muted" id="whoami"></div></div>
+      <a class="btn" id="apkBtn" href="#" rel="noopener">Download Android app</a>
+    </div>
+
+    <div class="card">
+      <div id="devList"></div>
+      <div id="devEmpty" class="muted" hidden>No devices yet. Add one below, or log in on the Android app.</div>
+      <div class="row" style="margin-top:14px">
+        <input id="devName" class="plain" type="text" maxlength="40" placeholder="Device name, e.g. My laptop">
+        <button id="addDev" class="btn dark">Add device</button>
+      </div>
+      <div id="devNote" class="note" role="status" style="color:var(--muted)"></div>
+    </div>
+
+    <div class="card" id="cfgCard" hidden>
+      <h2>Your connection file</h2>
+      <p><b>Save it now.</b> The private key is shown only once and is not stored on the server.</p>
+      <div class="row" style="align-items:flex-start;gap:20px">
+        <div id="qr" class="qr" aria-label="QR code with the WireGuard config"></div>
+        <div style="flex:1;min-width:260px">
+          <textarea id="cfgText" readonly spellcheck="false"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button id="copyCfg" class="btn dark">Copy</button>
+            <button id="dlCfg" class="btn ghost">Download .conf</button>
+          </div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:14px">Use it in the official WireGuard app: tap <b>+</b>, then <b>Scan from QR code</b> or <b>Import from file</b>.</p>
+    </div>
+
+    <div class="card">
+      <h2>How to connect</h2>
+      <ol class="steps">
+        <li><b>Android:</b> install the Janusia VPN app, log in with this email and password, then tap Connect.</li>
+        <li><b>Other devices:</b> add a device above, then import the file into the WireGuard app (Windows, Mac, Linux, iPhone).</li>
+        <li>Status above says <b>Online</b> only when the server has seen a handshake in the last 3 minutes.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<footer>Each account can add up to 3 devices. This service keeps no browsing logs; the server only knows when a device last connected and how many bytes moved.</footer>
+
+<script>
+(function(){
+  'use strict';
+  const C = window.JANUSIA || {};
+  const $ = (s) => document.querySelector(s);
+  const show = (el, on) => { el.hidden = !on; };
+  const configured = C.SUPABASE_URL && !/YOUR/.test(C.SUPABASE_URL) && C.SUPABASE_ANON_KEY && !/YOUR/.test(C.SUPABASE_ANON_KEY);
+  $('#brand').textContent = C.APP_NAME || 'Janusia VPN';
+  $('#apkBtn').href = C.APK_URL || '#';
+
+  if (!configured) { show($('#setupBanner'), true); show($('#authView'), true); return; }
+  const apiConfigured = C.API_URL && !/YOUR/.test(C.API_URL);
+  const sb = supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY);
+
+  let mode = 'login', timer = null;
+  const note = (el, msg, kind) => { el.textContent = msg || ''; el.className = 'note' + (kind ? ' ' + kind : ''); };
+
+  /* ---- tabs ---- */
+  function setMode(m){
+    mode = m;
+    $('#tabLogin').setAttribute('aria-selected', m === 'login');
+    $('#tabSignup').setAttribute('aria-selected', m === 'signup');
+    $('#authSubmit').textContent = m === 'login' ? 'Log in' : 'Create account';
+    $('#password').autocomplete = m === 'login' ? 'current-password' : 'new-password';
+    note($('#authNote'), '');
+  }
+  $('#tabLogin').onclick = () => setMode('login');
+  $('#tabSignup').onclick = () => setMode('signup');
+
+  /* ---- auth ---- */
+  $('#authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = $('#email').value.trim(), password = $('#password').value;
+    const btn = $('#authSubmit'); btn.disabled = true; note($('#authNote'), 'Please wait...');
+    try {
+      if (mode === 'signup') {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        if (!data.session) note($('#authNote'), 'Account created. Check your email and confirm it, then log in.', 'ok');
+      } else {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+    } catch (err) { note($('#authNote'), err.message || 'Something went wrong.', 'err'); }
+    btn.disabled = false;
+  });
+
+  $('#forgotBtn').onclick = async () => {
+    const email = $('#email').value.trim();
+    if (!email) return note($('#authNote'), 'Type your email above first.', 'err');
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    note($('#authNote'), error ? error.message : 'Password reset email sent.', error ? 'err' : 'ok');
+  };
+  $('#newPassBtn').onclick = async () => {
+    const { error } = await sb.auth.updateUser({ password: $('#newPass').value });
+    if (error) return note($('#recoverNote'), error.message, 'err');
+    note($('#recoverNote'), 'Password changed.', 'ok');
+    setTimeout(route, 800);
+  };
+  $('#logoutBtn').onclick = async () => { await sb.auth.signOut(); };
+
+  /* ---- API ---- */
+  async function api(path, opts){
+    if (!apiConfigured) throw new Error('API_URL is not set in config.js yet.');
+    const { data } = await sb.auth.getSession();
+    if (!data.session) throw new Error('Please log in again.');
+    let r;
+    try {
+      r = await fetch(C.API_URL + path, Object.assign({}, opts, { headers: Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token }, (opts && opts.headers) || {}) }));
+    } catch (e) { throw new Error('Cannot reach the VPN server. Is it running and is the domain correct?'); }
+    let body = {}; try { body = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(body.error || 'Server error ' + r.status);
+    return body;
+  }
+
+  async function checkServer(){
+    const el = $('#serverState'); show(el, true);
+    if (!apiConfigured) { el.textContent = 'Server not set'; el.className = 'pill bad'; return; }
+    try {
+      const r = await fetch(C.API_URL + '/health', { cache: 'no-store' });
+      const j = await r.json();
+      el.textContent = j.ok ? 'Server online' : 'VPN service down'; el.className = 'pill ' + (j.ok ? 'ok' : 'bad');
+    } catch (e) { el.textContent = 'Server unreachable'; el.className = 'pill bad'; }
+  }
+
+  const fmt = (b) => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(0) + ' KB' : b < 1073741824 ? (b / 1048576).toFixed(1) + ' MB' : (b / 1073741824).toFixed(2) + ' GB';
+  const ago = (iso) => { if (!iso) return 'never connected'; const s = Math.max(0, (Date.now() - new Date(iso)) / 1000); return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 129600 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago'; };
+
+  async function loadDevices(){
+    try {
+      const j = await api('/api/peers');
+      const list = $('#devList'); list.textContent = '';
+      show($('#devEmpty'), j.devices.length === 0);
+      j.devices.forEach((d) => {
+        const row = document.createElement('div'); row.className = 'dev';
+        const left = document.createElement('div');
+        const name = document.createElement('b'); name.textContent = d.name;
+        const info = document.createElement('div'); info.className = 'muted';
+        const dot = document.createElement('span'); dot.className = 'dot' + (d.online ? ' on' : '');
+        info.append(dot, (d.online ? 'Online' : 'Offline') + ' · last handshake ' + ago(d.lastHandshake) + ' · ↓ ' + fmt(d.txBytes) + ' ↑ ' + fmt(d.rxBytes));
+        left.append(name, info);
+        const del = document.createElement('button'); del.className = 'btn danger'; del.textContent = 'Delete';
+        del.onclick = async () => {
+          if (!confirm('Delete "' + d.name + '"? That device will stop working.')) return;
+          try { await api('/api/peers/' + d.id, { method: 'DELETE' }); loadDevices(); } catch (e) { note($('#devNote'), e.message, 'err'); }
+        };
+        row.append(left, del); list.append(row);
+      });
+      $('#addDev').disabled = j.devices.length >= j.maxDevices;
+      if (j.devices.length >= j.maxDevices) note($('#devNote'), 'Device limit reached (' + j.maxDevices + '). Delete one to add another.');
+    } catch (e) { note($('#devNote'), e.message, 'err'); }
+  }
+
+  $('#addDev').onclick = async () => {
+    const btn = $('#addDev'); btn.disabled = true; note($('#devNote'), 'Creating device...');
+    try {
+      const j = await api('/api/peers', { method: 'POST', body: JSON.stringify({ name: $('#devName').value.trim() || 'My device' }) });
+      $('#cfgText').value = j.config; show($('#cfgCard'), true);
+      const qr = qrcode(0, 'L'); qr.addData(j.config); qr.make();
+      $('#qr').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+      $('#cfgCard').scrollIntoView({ behavior: 'smooth' });
+      $('#devName').value = ''; note($('#devNote'), '');
+      window._cfgName = (j.name || 'janusia').replace(/[^a-z0-9_-]+/gi, '-').toLowerCase();
+      loadDevices();
+    } catch (e) { note($('#devNote'), e.message, 'err'); btn.disabled = false; }
+  };
+  $('#copyCfg').onclick = async () => { try { await navigator.clipboard.writeText($('#cfgText').value); $('#copyCfg').textContent = 'Copied'; setTimeout(() => $('#copyCfg').textContent = 'Copy', 1500); } catch (e) { $('#cfgText').select(); } };
+  $('#dlCfg').onclick = () => {
+    const blob = new Blob([$('#cfgText').value], { type: 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'janusia-' + (window._cfgName || 'device') + '.conf'; a.click(); URL.revokeObjectURL(a.href);
+  };
+
+  /* ---- routing ---- */
+  async function route(){
+    clearInterval(timer);
+    const { data } = await sb.auth.getSession();
+    const user = data.session && data.session.user;
+    show($('#recoverView'), false);
+    show($('#authView'), !user); show($('#dashView'), !!user); show($('#logoutBtn'), !!user);
+    if (user) {
+      $('#whoami').textContent = user.email;
+      checkServer(); loadDevices();
+      timer = setInterval(() => { loadDevices(); checkServer(); }, 10000);
+    } else { show($('#serverState'), false); $('#cfgText').value = ''; show($('#cfgCard'), false); }
+  }
+  sb.auth.onAuthStateChange((ev) => {
+    if (ev === 'PASSWORD_RECOVERY') { show($('#authView'), false); show($('#dashView'), false); show($('#recoverView'), true); return; }
+    route();
+  });
+  route();
+})();
+</script>
+</body>
+</html>
