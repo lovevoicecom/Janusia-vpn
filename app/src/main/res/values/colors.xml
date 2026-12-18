@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="yv_bg">#070B14</color>
+    <color name="yv_card">#101828</color>
+    <color name="yv_border">#1E293B</color>
+    <color name="yv_text">#F8FAFC</color>
+    <color name="yv_muted">#94A3B8</color>
+    <color name="yv_accent">#2F7BFF</color>
+    <color name="yv_ok">#10B981</color>
+</resources>
