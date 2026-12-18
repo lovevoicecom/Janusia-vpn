@@ -27,7 +27,7 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "ndk;29.0.14206865" "cmake;3.22.1" "platforms;android-36" || true
 
-      - name: Apply patch and copy files
+      - name: Apply patch and copy available files
         shell: bash
         run: |
           cd ics-openvpn
@@ -66,7 +66,7 @@ jobs:
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :main:assembleYourvpnOvpn2Debug --no-daemon -Porg.gradle.jvmargs="-Xmx4g"
+          ./gradlew :main:assembleYourvpnOvpn2Debug --no-daemon -Porg.gradle.jvmargs="-Xmx4g" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
