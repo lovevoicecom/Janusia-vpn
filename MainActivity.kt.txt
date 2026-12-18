@@ -1,0 +1,155 @@
+package in.janusia.vpn
+
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
+
+class MainActivity : AppCompatActivity() {
+    private var isConnected = false
+    private var selectedServer = ServerCatalog.servers.first()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#070B14"))
+            isFillViewport = true
+        }
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(44, 64, 44, 64)
+        }
+
+        val header = TextView(this).apply {
+            text = "JANUSIA VPN"
+            textSize = 28f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 8)
+        }
+
+        val subHeader = TextView(this).apply {
+            text = "in.janusia.vpn  •  Secure Node Console"
+            textSize = 13f
+            setTextColor(Color.parseColor("#94A3B8"))
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, 36)
+        }
+
+        val statusCard = cardBox()
+        val statusTitle = TextView(this).apply {
+            text = "DISCONNECTED"
+            textSize = 20f
+            setTextColor(Color.parseColor("#94A3B8"))
+            gravity = Gravity.CENTER
+        }
+        val statusMeta = TextView(this).apply {
+            text = "Endpoint: ${selectedServer.endpoint} (${selectedServer.latencyMs}ms)"
+            textSize = 13f
+            setTextColor(Color.parseColor("#CBD5E1"))
+            gravity = Gravity.CENTER
+            setPadding(0, 10, 0, 0)
+        }
+        statusCard.addView(statusTitle)
+        statusCard.addView(statusMeta)
+
+        val serverCard = cardBox()
+        val serverLabel = TextView(this).apply {
+            text = "Select Server Node"
+            textSize = 14f
+            setTextColor(Color.WHITE)
+            setPadding(0, 0, 0, 12)
+        }
+        val labels = ServerCatalog.servers.map { "${it.city} • ${it.protocol} (${it.latencyMs}ms)" }
+        val spinner = Spinner(this).apply {
+            adapter = ArrayAdapter(this@MainActivity, android.R.layout.simple_spinner_dropdown_item, labels)
+        }
+        serverCard.addView(serverLabel)
+        serverCard.addView(spinner)
+
+        val optionsCard = cardBox()
+        val killSwitch = SwitchCompat(this).apply {
+            text = "Kill Switch Protection"
+            isChecked = true
+            setTextColor(Color.WHITE)
+        }
+        val autoDns = SwitchCompat(this).apply {
+            text = "Private DNS (DoH)"
+            isChecked = true
+            setTextColor(Color.WHITE)
+            setPadding(0, 20, 0, 0)
+        }
+        optionsCard.addView(killSwitch)
+        optionsCard.addView(autoDns)
+
+        val connectBtn = Button(this).apply {
+            text = "CONNECT"
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                setColor(Color.parseColor("#2F7BFF"))
+                cornerRadius = 36f
+            }
+            setPadding(0, 32, 0, 32)
+            setOnClickListener {
+                selectedServer = ServerCatalog.servers[spinner.selectedItemPosition]
+                isConnected = !isConnected
+
+                if (isConnected) {
+                    statusTitle.text = "CONNECTED"
+                    statusTitle.setTextColor(Color.parseColor("#10B981"))
+                    statusMeta.text = "${selectedServer.city} • ${selectedServer.protocol} • ${selectedServer.endpoint}"
+                    text = "DISCONNECT"
+                    (background as GradientDrawable).setColor(Color.parseColor("#DC2626"))
+                } else {
+                    statusTitle.text = "DISCONNECTED"
+                    statusTitle.setTextColor(Color.parseColor("#94A3B8"))
+                    statusMeta.text = "Endpoint: ${selectedServer.endpoint} (${selectedServer.latencyMs}ms)"
+                    text = "CONNECT"
+                    (background as GradientDrawable).setColor(Color.parseColor("#2F7BFF"))
+                }
+            }
+        }
+
+        val btnParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = 36 }
+
+        root.addView(header)
+        root.addView(subHeader)
+        root.addView(statusCard)
+        root.addView(spacer(24))
+        root.addView(serverCard)
+        root.addView(spacer(24))
+        root.addView(optionsCard)
+        root.addView(connectBtn, btnParams)
+
+        scroll.addView(root)
+        setContentView(scroll)
+    }
+
+    private fun cardBox(): LinearLayout = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(32, 32, 32, 32)
+        background = GradientDrawable().apply {
+            setColor(Color.parseColor("#101828"))
+            cornerRadius = 28f
+            setStroke(2, Color.parseColor("#1E293B"))
+        }
+    }
+
+    private fun spacer(height: Int) = LinearLayout(this).apply {
+        minimumHeight = height
+    }
+}
