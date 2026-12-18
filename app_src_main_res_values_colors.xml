@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="jv_bg">#070B14</color>
+    <color name="jv_card">#111A2E</color>
+    <color name="jv_card2">#17223A</color>
+    <color name="jv_line">#243352</color>
+    <color name="jv_ink">#F4F7FF</color>
+    <color name="jv_mute">#8D9BB8</color>
+    <color name="jv_blue">#2F7BFF</color>
+    <color name="jv_green">#16C98A</color>
+    <color name="jv_red">#FF4D5E</color>
+</resources>
