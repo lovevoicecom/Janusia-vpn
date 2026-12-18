@@ -1,5 +1,6 @@
 name: APK
 on: [workflow_dispatch]
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -7,22 +8,51 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: app
+
       - uses: actions/checkout@v4
         with:
           repository: schwabe/ics-openvpn
           ref: 660901c
           submodules: recursive
           path: vpn
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - run: |
+
+      - name: Apply patch and copy files
+        run: |
           cd vpn
-          git apply ../app/janusia_vpn/ics-openvpn.patch
-          cp -r ../app/janusia_vpn/main/* main/
+          if [ -f ../app/janusia_vpn/ics-openvpn.patch ]; then
+            git apply ../app/janusia_vpn/ics-openvpn.patch
+          elif [ -f ../app/ics-openvpn.patch ]; then
+            git apply ../app/ics-openvpn.patch
+          fi
+
+          if [ -d ../app/janusia_vpn/main ]; then
+            cp -r ../app/janusia_vpn/main/* main/
+          fi
+
+          mkdir -p main/src/yourvpn/res/values main/src/yourvpn/res/xml main/src/yourvpn/res/mipmap-anydpi-v26 main/src/yourvpn/res/drawable main/src/yourvpn/java/de/blinkt/openvpn/activities main/src/yourvpn/java/de/blinkt/openvpn/core
+          [ -f ../app/AndroidManifest.xml ] && cp ../app/AndroidManifest.xml main/src/yourvpn/
+          [ -f ../app/LogWindow.java ] && cp ../app/LogWindow.java main/src/yourvpn/java/de/blinkt/openvpn/activities/
+          [ -f ../app/NotImplemented.java ] && cp ../app/NotImplemented.java main/src/yourvpn/java/de/blinkt/openvpn/activities/
+          [ -f ../app/ProfileEncryption.java ] && cp ../app/ProfileEncryption.java main/src/yourvpn/java/de/blinkt/openvpn/core/
+          [ -f ../app/attrs.xml ] && cp ../app/attrs.xml main/src/yourvpn/res/values/
+          [ -f ../app/styles.xml ] && cp ../app/styles.xml main/src/yourvpn/res/values/
+          [ -f ../app/yv.xml ] && cp ../app/yv.xml main/src/yourvpn/res/values/
+          [ -f ../app/yv_network.xml ] && cp ../app/yv_network.xml main/src/yourvpn/res/xml/
+          [ -f ../app/ic_yv.xml ] && cp ../app/ic_yv.xml main/src/yourvpn/res/mipmap-anydpi-v26/
+          [ -f ../app/ic_yv_bg.xml ] && cp ../app/ic_yv_bg.xml main/src/yourvpn/res/drawable/
+          [ -f ../app/ic_yv_fg.xml ] && cp ../app/ic_yv_fg.xml main/src/yourvpn/res/drawable/
+
+      - name: Build APK
+        run: |
+          cd vpn
           chmod +x gradlew
           ./gradlew :main:assembleYourvpnOvpn2Debug --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
           name: JanusiaVPN-APK
