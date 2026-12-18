@@ -1,0 +1,30 @@
+name: APK
+on: [workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: app
+      - uses: actions/checkout@v4
+        with:
+          repository: schwabe/ics-openvpn
+          ref: 660901c
+          submodules: recursive
+          path: vpn
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          cd vpn
+          git apply ../app/janusia_vpn/ics-openvpn.patch
+          cp -r ../app/janusia_vpn/main/* main/
+          chmod +x gradlew
+          ./gradlew :main:assembleYourvpnOvpn2Debug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JanusiaVPN-APK
+          path: vpn/main/build/outputs/apk/yourvpnOvpn2/debug/*.apk
+          
