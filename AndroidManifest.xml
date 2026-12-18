@@ -1,44 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- YOUR VPN: ics-openvpn ke upar apna UI. Engine (OpenVPNService) main manifest se aata hai. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Hamein doosri apps ki list nahi chahiye -->
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
-        android:name="com.yourvpn.app.App"
-        android:label="@string/yv_app_name"
-        android:icon="@mipmap/ic_yv"
-        android:roundIcon="@mipmap/ic_yv"
-        android:theme="@style/YvTheme"
-        android:networkSecurityConfig="@xml/yv_network"
         android:allowBackup="false"
-        tools:replace="android:name,android:label,android:icon,android:roundIcon,android:theme,android:allowBackup">
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.JanusiaVPN">
 
         <activity
-            android:name="com.yourvpn.app.MainActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:screenOrientation="portrait"
-            android:theme="@style/YvTheme"
-            android:windowSoftInputMode="adjustResize">
+            android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Hamara apna koi bahar wala API nahi chahiye -->
-        <service android:name="de.blinkt.openvpn.api.ExternalOpenVPNService" tools:node="remove" />
-        <activity android:name="de.blinkt.openvpn.api.GrantPermissionsActivity" tools:node="remove" />
-        <activity android:name="de.blinkt.openvpn.api.ConfirmDialog" tools:node="remove" />
-        <activity-alias android:name="de.blinkt.openvpn.api.ConnectVPN" tools:node="remove" />
-        <activity-alias android:name="de.blinkt.openvpn.api.DisconnectVPN" tools:node="remove" />
-        <activity-alias android:name="de.blinkt.openvpn.api.PauseVPN" tools:node="remove" />
-        <activity-alias android:name="de.blinkt.openvpn.api.ResumeVPN" tools:node="remove" />
-        <activity-alias android:name="de.blinkt.openvpn.api.SetDefaultVPN" tools:node="remove" />
-        <activity android:name="de.blinkt.openvpn.api.RemoteAction" tools:node="remove" />
     </application>
 </manifest>
