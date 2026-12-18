@@ -22,18 +22,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Install Android NDK 29.0.14206865 & CMake
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "ndk;29.0.14206865" "cmake;3.22.1" "platforms;android-36" || true
+
       - name: Apply patch and copy files
         shell: bash
         run: |
           cd ics-openvpn
-          if [ -f ../repo/janusia_vpn/ics-openvpn.patch ]; then
-            git apply --reject --whitespace=fix ../repo/janusia_vpn/ics-openvpn.patch || true
-          elif [ -f ../repo/ics-openvpn.patch ]; then
-            git apply --reject --whitespace=fix ../repo/ics-openvpn.patch || true
-          fi
-
-          if [ -d ../repo/janusia_vpn/main ]; then
-            cp -r ../repo/janusia_vpn/main/* main/
+          if [ -f ../repo/ics-openvpn.patch ]; then
+            git apply --whitespace=fix ../repo/ics-openvpn.patch
+          elif [ -f ../repo/ics-openvpn_2.patch ]; then
+            git apply --whitespace=fix ../repo/ics-openvpn_2.patch
           fi
 
           mkdir -p main/src/yourvpn/res/values \
@@ -55,12 +56,17 @@ jobs:
           [ -f ../repo/ic_yv_bg.xml ] && cp ../repo/ic_yv_bg.xml main/src/yourvpn/res/drawable/
           [ -f ../repo/ic_yv_fg.xml ] && cp ../repo/ic_yv_fg.xml main/src/yourvpn/res/drawable/
 
+          if [ -d ../repo/main/src/yourvpn/java/com/yourvpn/app ]; then
+            mkdir -p main/src/yourvpn/java/com/yourvpn
+            cp -r ../repo/main/src/yourvpn/java/com/yourvpn/app main/src/yourvpn/java/com/yourvpn/
+          fi
+
       - name: Build Debug APK
         working-directory: ics-openvpn
         shell: bash
         run: |
           chmod +x gradlew
-          ./gradlew :main:assembleYourvpnOvpn2Debug --no-daemon
+          ./gradlew :main:assembleYourvpnOvpn2Debug --no-daemon -Porg.gradle.jvmargs="-Xmx4g"
 
       - uses: actions/upload-artifact@v4
         if: always()
