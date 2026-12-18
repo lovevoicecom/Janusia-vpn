@@ -11,12 +11,12 @@ jobs:
         with:
           path: repo
 
-      - uses: actions/checkout@v4
-        with:
-          repository: schwabe/ics-openvpn
-          ref: 660901c
-          submodules: recursive
-          path: ics-openvpn
+      - name: Clone ics-openvpn
+        run: |
+          git clone --recurse-submodules https://github.com/schwabe/ics-openvpn.git ics-openvpn
+          cd ics-openvpn
+          git checkout 660901c
+          git submodule update --init --recursive
 
       - uses: actions/setup-java@v4
         with:
@@ -28,14 +28,16 @@ jobs:
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "ndk;29.0.14206865" "cmake;3.22.1" "platforms;android-36" || true
 
-      - name: Apply patch and copy available files
+      - name: Apply patch (3-way / reject safe) & copy files
         shell: bash
         run: |
           cd ics-openvpn
-          if [ -f ../repo/ics-openvpn.patch ]; then
-            git apply --whitespace=fix ../repo/ics-openvpn.patch
-          elif [ -f ../repo/ics-openvpn_2.patch ]; then
-            git apply --whitespace=fix ../repo/ics-openvpn_2.patch
+          PATCH=""
+          [ -f ../repo/ics-openvpn.patch ] && PATCH="../repo/ics-openvpn.patch"
+          [ -z "$PATCH" ] && [ -f ../repo/ics-openvpn_2.patch ] && PATCH="../repo/ics-openvpn_2.patch"
+
+          if [ -n "$PATCH" ]; then
+            git apply --3way "$PATCH" || git apply --reject --whitespace=fix "$PATCH" || true
           fi
 
           mkdir -p main/src/yourvpn/res/values \
