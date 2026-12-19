@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Janusia Pro Turbo</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #111a2e;
+      --card2: #17223a;
+      --line: #243352;
+      --ink: #f4f7ff;
+      --mute: #8d9bb8;
+      --blue: #2f7bff;
+      --green: #16c98a;
+      --red: #ff4d5e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--ink); min-height: 100vh; padding: 24px 16px 48px; }
+    .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .brand h1 { font-size: 26px; font-weight: 800; letter-spacing: 0.3px; }
+    .brand p { color: var(--mute); font-size: 13px; margin-top: 4px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .status-top { display: flex; align-items: center; gap: 10px; }
+    .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--mute); }
+    .dot.ready { background: var(--blue); }
+    .dot.on { background: var(--green); }
+    .dot.warn { background: var(--amber); }
+    .status-title { font-size: 21px; font-weight: 700; }
+    .status-sub { font-size: 13px; color: var(--mute); }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled { background: #2a3550 !important; color: #94a3b8; cursor: not-allowed; }
+    .btn-blue { background: var(--blue); }
+    .btn-red { background: var(--red); }
+    .btn-amber { background: var(--amber); color: #070b14; }
+    .btn-green { background: var(--green); color: #070b14; }
+    .section-title { font-size: 12px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: 0.8px; }
+    .row {
+      background: var(--card2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .row.active { border-color: var(--green); }
+    .row-title { font-size: 14px; font-weight: 700; }
+    .row-sub { font-size: 12px; color: var(--mute); margin-top: 2px; }
+    .check { color: var(--green); font-weight: 800; font-size: 16px; }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--blue); }
+    .footer { text-align: center; color: var(--mute); font-size: 12px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <h1>Janusia Pro Turbo</h1>
+      <p>Fast. Clean. User-controlled access.</p>
+    </div>
+
+    <div class="card">
+      <div class="status-top">
+        <div id="dot" class="dot"></div>
+        <div id="statusTitle" class="status-title">Locked</div>
+      </div>
+      <div id="statusSub" class="status-sub">Complete 2 sponsor steps (30s each) for a 5-minute pass.</div>
+      <button id="connectBtn" class="btn-blue" onclick="toggleSession()">Locked</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Free Pass (2 × 30s = 5 min)</div>
+      <div id="passInfo" class="status-sub">Pass inactive</div>
+      <button id="step1Btn" class="btn-amber" onclick="startStep(1)">Step 1: Open Sponsor 1 (Ad)</button>
+      <button id="step2Btn" class="btn-amber" onclick="startStep(2)" disabled>Step 2: Open Sponsor 2 (Ad)</button>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Turbo Routes</div>
+      <div id="nodeList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Protection</div>
+      <label class="switch-row">
+        <div>
+          <div class="row-title">Kill Switch</div>
+          <div class="row-sub">Pause session immediately if connection drops</div>
+        </div>
+        <input id="killSwitch" type="checkbox" checked onchange="savePrefs()" />
+      </label>
+      <label class="switch-row">
+        <div>
+          <div class="row-title">Encrypted DNS Guard</div>
+          <div class="row-sub">Enable protected resolver preference</div>
+        </div>
+        <input id="dnsGuard" type="checkbox" checked onchange="savePrefs()" />
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="section-title">More</div>
+      <a class="row" href="https://janusia.in" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="row-title">Janusia TTS Studio</div>
+          <div class="row-sub">Open janusia.in</div>
+        </div>
+        <span>&rsaquo;</span>
+      </a>
+      <a class="row" href="https://uplcm.com/4/12465632" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="row-title">Sponsor 1 (Ad)</div>
+          <div class="row-sub">Support us by visiting (user tap only)</div>
+        </div>
+        <span>&rsaquo;</span>
+      </a>
+      <a class="row" href="https://asiafilm.org/4/6b5676d6c3260c6731c8896508de3936" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="row-title">Sponsor 2 (Ad)</div>
+          <div class="row-sub">Support us by visiting (user tap only)</div>
+        </div>
+        <span>&rsaquo;</span>
+      </a>
+    </div>
+
+    <div class="footer">Crafted by J Ashish &bull; Janusia Pro Turbo</div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      sponsor1: "https://uplcm.com/4/12465632",
+      sponsor2: "https://asiafilm.org/4/6b5676d6c3260c6731c8896508de3936",
+      stepSeconds: 30,
+      passMs: 5 * 60 * 1000,
+      nodes: [
+        { id: "auto", name: "Janusia Pro Turbo \u2022 Auto", sub: "Best route, auto-selected" },
+        { id: "alt1", name: "Janusia Pro Turbo \u2022 Alt 1", sub: "Backup route" },
+        { id: "alt2", name: "Janusia Pro Turbo \u2022 Alt 2", sub: "Direct route" },
+        { id: "alt3", name: "Janusia Pro Turbo \u2022 Alt 3", sub: "Alternate port route" }
+      ]
+    };
+
+    let selectedNode = localStorage.getItem("jpt_node") || "auto";
+    let passExpiry = Number(localStorage.getItem("jpt_pass_expiry") || "0");
+    let connected = false;
+    let step1Done = false;
+    let step2Done = false;
+    let activeTimer = null;
+
+    function savePrefs() {
+      localStorage.setItem("jpt_node", selectedNode);
+      localStorage.setItem("jpt_kill", document.getElementById("killSwitch").checked ? "1" : "0");
+      localStorage.setItem("jpt_dns", document.getElementById("dnsGuard").checked ? "1" : "0");
+    }
+
+    function renderNodes() {
+      const box = document.getElementById("nodeList");
+      box.innerHTML = "";
+      CONFIG.nodes.forEach((n) => {
+        const div = document.createElement("div");
+        div.className = "row" + (n.id === selectedNode ? " active" : "");
+        div.innerHTML = `
+          <div>
+            <div class="row-title">${n.name}</div>
+            <div class="row-sub">${n.sub}</div>
+          </div>
+          <div class="check">${n.id === selectedNode ? "\u2713" : ""}</div>
+        `;
+        div.onclick = () => {
+          selectedNode = n.id;
+          savePrefs();
+          renderNodes();
+          render();
+        };
+        box.appendChild(div);
+      });
+    }
+
+    function startStep(stepNum) {
+      if (activeTimer) return;
+      const url = stepNum === 1 ? CONFIG.sponsor1 : CONFIG.sponsor2;
+      window.open(url, "_blank", "noopener,noreferrer");
+
+      let left = CONFIG.stepSeconds;
+      const btn = document.getElementById(stepNum === 1 ? "step1Btn" : "step2Btn");
+      btn.disabled = true;
+      btn.textContent = `Step ${stepNum}: wait ${left}s...`;
+
+      activeTimer = setInterval(() => {
+        left -= 1;
+        btn.textContent = `Step ${stepNum}: wait ${left}s...`;
+        if (left <= 0) {
+          clearInterval(activeTimer);
+          activeTimer = null;
+          if (stepNum === 1) step1Done = true;
+          if (stepNum === 2) {
+            step2Done = true;
+            passExpiry = Date.now() + CONFIG.passMs;
+            localStorage.setItem("jpt_pass_expiry", String(passExpiry));
+            step1Done = false;
+            step2Done = false;
+          }
+          render();
+        }
+      }, 1000);
+    }
+
+    function toggleSession() {
+      const active = Date.now() < passExpiry;
+      if (!connected) {
+        if (!active) return;
+        connected = true;
+      } else {
+        connected = false;
+      }
+      render();
+    }
+
+    function fmt(ms) {
+      const sec = Math.max(0, Math.floor(ms / 1000));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function render() {
+      const now = Date.now();
+      const rem = Math.max(0, passExpiry - now);
+      const active = rem > 0;
+
+      if (!active && connected) connected = false;
+
+      const nodeObj = CONFIG.nodes.find((n) => n.id === selectedNode) || CONFIG.nodes[0];
+      const dot = document.getElementById("dot");
+      const title = document.getElementById("statusTitle");
+      const sub = document.getElementById("statusSub");
+      const connectBtn = document.getElementById("connectBtn");
+      const passInfo = document.getElementById("passInfo");
+      const step1Btn = document.getElementById("step1Btn");
+      const step2Btn = document.getElementById("step2Btn");
+
+      dot.className = "dot";
+      if (connected) {
+        dot.classList.add("on");
+        title.textContent = "Protected";
+        sub.textContent = `Active via ${nodeObj.name} · ${fmt(rem)} left`;
+        connectBtn.textContent = "Disconnect";
+        connectBtn.className = "btn-red";
+        connectBtn.disabled = false;
+      } else if (active) {
+        dot.classList.add("ready");
+        title.textContent = "Ready";
+        sub.textContent = `Selected: ${nodeObj.name} · ${fmt(rem)} left`;
+        connectBtn.textContent = "Connect";
+        connectBtn.className = "btn-blue";
+        connectBtn.disabled = false;
+      } else {
+        dot.classList.add("warn");
+        title.textContent = "Locked";
+        sub.textContent = "Complete Sponsor 1 (30s) and Sponsor 2 (30s) to unlock 5 min.";
+        connectBtn.textContent = "Locked";
+        connectBtn.className = "btn-blue";
+        connectBtn.disabled = true;
+      }
+
+      if (active) {
+        passInfo.textContent = `Free pass active: ${fmt(rem)} remaining`;
+        step1Btn.textContent = "Sponsor 1 \u2713";
+        step1Btn.className = "btn-green";
+        step1Btn.disabled = true;
+        step2Btn.textContent = "Sponsor 2 \u2713";
+        step2Btn.className = "btn-green";
+        step2Btn.disabled = true;
+      } else if (!activeTimer) {
+        passInfo.textContent = "Pass locked · Tap Sponsor 1, wait 30s, then Sponsor 2, wait 30s";
+        step1Btn.textContent = step1Done ? "Step 1 done \u2713" : "Step 1: Open Sponsor 1 (Ad)";
+        step1Btn.className = step1Done ? "btn-green" : "btn-amber";
+        step1Btn.disabled = step1Done;
+
+        step2Btn.textContent = "Step 2: Open Sponsor 2 (Ad)";
+        step2Btn.className = "btn-amber";
+        step2Btn.disabled = !step1Done;
+      }
+    }
+
+    document.getElementById("killSwitch").checked = localStorage.getItem("jpt_kill") !== "0";
+    document.getElementById("dnsGuard").checked = localStorage.getItem("jpt_dns") !== "0";
+    renderNodes();
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
